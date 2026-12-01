@@ -1,0 +1,76 @@
+---
+import type { InventorySummary } from '../types/inventory';
+
+interface Props {
+  summary: InventorySummary;
+}
+
+const { summary } = Astro.props;
+
+const formatCurrency = (val: number) =>
+  new Intl.NumberFormat('es-CL', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 2,
+  }).format(val);
+
+const cards = [
+  {
+    label: 'Total artículos',
+    value: summary.totalArticulos,
+    sub: `${summary.incompletos} con datos incompletos`,
+    tone: 'border-slate-800 bg-slate-900/80 text-slate-100',
+    accent: 'text-sky-400',
+  },
+  {
+    label: 'Disponibles',
+    value: summary.disponibles,
+    sub: 'Operativos sin bloqueos',
+    tone: 'border-emerald-900/60 bg-emerald-950/30 text-emerald-100',
+    accent: 'text-emerald-400',
+  },
+  {
+    label: 'Stock bajo mínimo',
+    value: summary.bajoStock,
+    sub: 'Requieren reposición',
+    tone: 'border-amber-900/60 bg-amber-950/30 text-amber-100',
+    accent: 'text-amber-400',
+  },
+  {
+    label: 'Críticos / Bloqueados',
+    value: summary.sinStock + summary.bloqueados + summary.datosInvalidos,
+    sub: `${summary.sinStock} sin stock · ${summary.bloqueados} bloqueados · ${summary.datosInvalidos} inválidos`,
+    tone: 'border-rose-900/60 bg-rose-950/30 text-rose-100',
+    accent: 'text-rose-400',
+  },
+  {
+    label: 'Anomalías de grafo',
+    value: summary.conCiclos + summary.conDependenciasFaltantes,
+    sub: `${summary.conCiclos} ciclos · ${summary.conDependenciasFaltantes} dep. faltantes`,
+    tone: 'border-fuchsia-900/60 bg-fuchsia-950/30 text-fuchsia-100',
+    accent: 'text-fuchsia-400',
+  },
+  {
+    label: 'Valoración estimada',
+    value: formatCurrency(summary.valorTotalInventario),
+    sub: 'Stock válido × costo efectivo',
+    tone: 'border-slate-800 bg-slate-900/80 text-slate-100',
+    accent: 'text-cyan-400',
+    isText: true,
+  },
+];
+---
+
+<section aria-label="Indicadores generales del inventario" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+  {
+    cards.map((card) => (
+      <div class={`rounded-xl border p-4 shadow-sm transition-colors ${card.tone}`}>
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">{card.label}</p>
+        <p class={`mt-2 font-mono font-semibold tabular-nums ${card.isText ? 'text-lg break-all' : 'text-2xl'} ${card.accent}`}>
+          {card.value}
+        </p>
+        <p class="mt-1 text-xs text-slate-400">{card.sub}</p>
+      </div>
+    ))
+  }
+</section>

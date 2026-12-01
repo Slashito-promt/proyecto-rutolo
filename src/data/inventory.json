@@ -1,0 +1,324 @@
+[
+  {
+    "id": "INS-001",
+    "nombre": "Tornillo M4 Acero Inoxidable (Pack x50)",
+    "descripcion": "Pack de tornillería estándar M4x12mm en acero inoxidable A2 para montaje de chasis, racks y soportes metálicos.",
+    "categoria": "Fijación y Herrajes",
+    "tipo": "insumo",
+    "costoUnitario": 4.5,
+    "stockDisponible": 120,
+    "stockMinimo": 25,
+    "estadoDeclarado": "disponible",
+    "kitsAsociados": ["KIT-016", "KIT-018"],
+    "compatibilidades": ["INS-002", "IND-006"]
+  },
+  {
+    "id": "INS-002",
+    "nombre": "Tuerca Autoblocante M4 (Pack x50)",
+    "descripcion": "Tuercas con inserto de nylon antivibración compatibles con pernería M4.",
+    "categoria": "Fijación y Herrajes",
+    "tipo": "insumo",
+    "costoUnitario": 3.2,
+    "stockDisponible": 8,
+    "stockMinimo": 20,
+    "estadoDeclarado": "disponible",
+    "kitsAsociados": ["KIT-016"],
+    "compatibilidades": ["INS-001"]
+  },
+  {
+    "id": "INS-003",
+    "nombre": "Cable UTP Cat6A Blindado 2m",
+    "descripcion": "Latiguillo de red certificado Cat6A S/FTP de 2 metros para enlaces de hasta 10 Gbps en racks de comunicaciones.",
+    "categoria": "Conectividad",
+    "tipo": "insumo",
+    "costoUnitario": 9.8,
+    "stockDisponible": 0,
+    "stockMinimo": 15,
+    "estadoDeclarado": "agotado",
+    "kitsAsociados": ["KIT-017", "KIT-019"],
+    "compatibilidades": ["IND-008", "IND-009"]
+  },
+  {
+    "id": "INS-004",
+    "nombre": "Fuente de Poder Industrial 24V 5A",
+    "descripcion": "Fuente conmutada para riel DIN con protección contra sobrecarga, cortocircuito y sobretemperatura.",
+    "categoria": "Energía",
+    "tipo": "insumo",
+    "costoUnitario": 48.0,
+    "stockDisponible": 14,
+    "stockMinimo": 6,
+    "estadoDeclarado": "disponible",
+    "kitsAsociados": ["KIT-017", "CMP-012"],
+    "compatibilidades": ["IND-007", "CMP-012"]
+  },
+  {
+    "id": "INS-005",
+    "nombre": "Pasta Térmica de Alto Rendimiento 4g",
+    "categoria": "Mantenimiento",
+    "tipo": "insumo",
+    "costoUnitario": 11.5,
+    "stockDisponible": -4,
+    "stockMinimo": 10,
+    "estadoDeclarado": "disponible"
+  },
+  {
+    "id": "IND-006",
+    "nombre": "Gabinete Metálico Mural 6U",
+    "descripcion": "Gabinete compacto de acero laminado en frío con puerta de vidrio templado, cerradura frontal y perforaciones laterales para ventilación forzada.",
+    "categoria": "Infraestructura",
+    "tipo": "individual",
+    "costoUnitario": 135.0,
+    "stockDisponible": 7,
+    "stockMinimo": 4,
+    "estadoDeclarado": "disponible",
+    "dependencias": [
+      { "id": "INS-001", "cantidad": 1, "obligatorio": true }
+    ],
+    "kitsAsociados": ["KIT-016"]
+  },
+  {
+    "id": "IND-007",
+    "nombre": "Controlador Lógico Compacto PLC-100",
+    "descripcion": "Unidad de control industrial con 8 entradas digitales, 6 salidas a relé y puerto Ethernet integrado para telemetría.",
+    "categoria": "Automatización",
+    "tipo": "individual",
+    "costoUnitario": 290.0,
+    "stockDisponible": 3,
+    "stockMinimo": 5,
+    "estadoDeclarado": "bajo_stock",
+    "dependencias": [
+      { "id": "INS-004", "cantidad": 1, "obligatorio": true }
+    ],
+    "kitsAsociados": ["CMP-012", "KIT-020"]
+  },
+  {
+    "id": "IND-008",
+    "nombre": "Switch PoE+ 8 Puertos Gigabit",
+    "descripcion": "Switch administrable capa 2 con presupuesto PoE de 120W, ideal para cámaras IP, puntos de acceso y sensores de planta.",
+    "categoria": "Conectividad",
+    "tipo": "individual",
+    "costoUnitario": 165.0,
+    "stockDisponible": 9,
+    "stockMinimo": 4,
+    "estadoDeclarado": "disponible",
+    "kitsAsociados": ["KIT-017", "KIT-019"]
+  },
+  {
+    "id": "IND-009",
+    "nombre": "Punto de Acceso Wi-Fi 6 Empresarial",
+    "descripcion": "Access Point dual-band AX3000 con alimentación PoE 802.3at y soporte para montaje en cielo o muro.",
+    "categoria": "Conectividad",
+    "tipo": "individual",
+    "costoUnitario": 142.0,
+    "stockDisponible": 0,
+    "stockMinimo": 6,
+    "estadoDeclarado": "disponible",
+    "dependencias": [
+      { "id": "INS-003", "cantidad": 1, "obligatorio": true }
+    ],
+    "kitsAsociados": ["KIT-019"]
+  },
+  {
+    "id": "IND-010",
+    "nombre": "Sensor Ambiental Temperatura y Humedad RS485",
+    "categoria": "Automatización",
+    "tipo": "individual",
+    "costoUnitario": 38.5,
+    "stockDisponible": 19,
+    "estadoDeclarado": "disponible"
+  },
+  {
+    "id": "IND-011",
+    "nombre": "Lector Óptico de Código de Barras Industrial",
+    "descripcion": "Escáner manual IP65 resistente a caídas de hasta 2 metros con soporte USB y emulación serial para estaciones de despacho continuo en bodegas de alta rotación, cámaras frigoríficas de conservación media, centros de distribución logística regionales y líneas de empaque automatizadas donde se requiere lectura rápida sobre etiquetas dañadas, húmedas o de bajo contraste.",
+    "categoria": "Periféricos",
+    "tipo": "individual",
+    "costoUnitario": 95.0,
+    "stockDisponible": 11,
+    "stockMinimo": 4,
+    "estadoDeclarado": "disponible",
+    "kitsAsociados": ["KIT-018"]
+  },
+  {
+    "id": "CMP-012",
+    "nombre": "Módulo de Telemetría Preensamblado",
+    "descripcion": "Subensamble eléctrico probado en banco que integra controlador lógico, fuente de 24V y borneras de interconexión.",
+    "categoria": "Automatización",
+    "tipo": "compuesto",
+    "costoUnitario": 360.0,
+    "stockDisponible": 4,
+    "stockMinimo": 2,
+    "estadoDeclarado": "disponible",
+    "dependencias": [
+      { "id": "IND-007", "cantidad": 1, "obligatorio": true },
+      { "id": "INS-004", "cantidad": 1, "obligatorio": true },
+      { "id": "IND-010", "cantidad": 2, "obligatorio": true }
+    ],
+    "kitsAsociados": ["KIT-020"]
+  },
+  {
+    "id": "CMP-013",
+    "nombre": "Bandeja Ventilada 1U para Rack",
+    "descripcion": "Bandeja fija con doble ventilador axial silencioso de 120mm y termostato analógico.",
+    "categoria": "Infraestructura",
+    "tipo": "compuesto",
+    "costoUnitario": 54.0,
+    "stockDisponible": 6,
+    "stockMinimo": 3,
+    "estadoDeclarado": "disponible",
+    "dependencias": [
+      { "id": "INS-001", "cantidad": 1, "obligatorio": true },
+      { "id": "INS-999", "cantidad": 2, "obligatorio": true }
+    ]
+  },
+  {
+    "id": "CMP-014",
+    "nombre": "Ensamble Redundante Nodo A",
+    "descripcion": "Módulo de conmutación primaria en anillo lógico con dependencia cruzada para pruebas de redundancia.",
+    "categoria": "Automatización",
+    "tipo": "compuesto",
+    "costoUnitario": 210.0,
+    "stockDisponible": 5,
+    "stockMinimo": 2,
+    "estadoDeclarado": "en_revision",
+    "dependencias": [
+      { "id": "CMP-015", "cantidad": 1, "obligatorio": true },
+      { "id": "INS-004", "cantidad": 1, "obligatorio": true }
+    ]
+  },
+  {
+    "id": "CMP-015",
+    "nombre": "Ensamble Redundante Nodo B",
+    "descripcion": "Módulo espejo del Nodo A que forma un ciclo de dependencia mutua.",
+    "categoria": "Automatización",
+    "tipo": "compuesto",
+    "costoUnitario": 210.0,
+    "stockDisponible": 5,
+    "stockMinimo": 2,
+    "estadoDeclarado": "en_revision",
+    "dependencias": [
+      { "id": "CMP-014", "cantidad": 1, "obligatorio": true }
+    ]
+  },
+  {
+    "id": "KIT-016",
+    "nombre": "Kit Instalación Gabinete Mural Completo",
+    "descripcion": "Paquete listo para montaje de gabinete 6U con fijación completa y tuercas autoblocantes.",
+    "categoria": "Kits y Paquetes",
+    "tipo": "kit",
+    "costoUnitario": 140.0,
+    "stockDisponible": 5,
+    "stockMinimo": 3,
+    "estadoDeclarado": "disponible",
+    "dependencias": [
+      { "id": "IND-006", "cantidad": 1, "obligatorio": true },
+      { "id": "INS-001", "cantidad": 1, "obligatorio": true },
+      { "id": "INS-002", "cantidad": 1, "obligatorio": true }
+    ]
+  },
+  {
+    "id": "KIT-017",
+    "nombre": "Kit Red Industrial Básico",
+    "descripcion": "Solución de conectividad PoE para tableros de planta con fuente dedicada y latiguillos Cat6A.",
+    "categoria": "Kits y Paquetes",
+    "tipo": "kit",
+    "stockDisponible": 3,
+    "stockMinimo": 2,
+    "estadoDeclarado": "disponible",
+    "dependencias": [
+      { "id": "IND-008", "cantidad": 1, "obligatorio": true },
+      { "id": "INS-004", "cantidad": 1, "obligatorio": true },
+      { "id": "INS-003", "cantidad": 4, "obligatorio": true }
+    ]
+  },
+  {
+    "id": "KIT-018",
+    "nombre": "Kit Estación de Despacho Logístico",
+    "descripcion": "Estación operativa para lectura de códigos y montaje en mesa técnica.",
+    "categoria": "Kits y Paquetes",
+    "tipo": "kit",
+    "costoUnitario": 115.0,
+    "stockDisponible": 8,
+    "stockMinimo": 3,
+    "estadoDeclarado": "disponible",
+    "dependencias": [
+      { "id": "IND-011", "cantidad": 1, "obligatorio": true },
+      { "id": "INS-001", "cantidad": 1, "obligatorio": false }
+    ]
+  },
+  {
+    "id": "KIT-019",
+    "nombre": "Kit Cobertura Wi-Fi 6 Bodega",
+    "descripcion": "Incluye switch PoE+, dos puntos de acceso Wi-Fi 6 y cableado de interconexión.",
+    "categoria": "Kits y Paquetes",
+    "tipo": "kit",
+    "costoUnitario": 470.0,
+    "stockDisponible": 2,
+    "stockMinimo": 2,
+    "estadoDeclarado": "disponible",
+    "dependencias": [
+      { "id": "IND-008", "cantidad": 1, "obligatorio": true },
+      { "id": "IND-009", "cantidad": 2, "obligatorio": true },
+      { "id": "INS-003", "cantidad": 3, "obligatorio": true }
+    ]
+  },
+  {
+    "id": "KIT-020",
+    "nombre": "Kit Automatización Sala de Máquinas",
+    "descripcion": "Solución integral de monitoreo y control basada en módulo de telemetría preensamblado y sensor adicional.",
+    "categoria": "Kits y Paquetes",
+    "tipo": "kit",
+    "costoUnitario": 520.0,
+    "stockDisponible": 2,
+    "stockMinimo": 2,
+    "estadoDeclarado": "disponible",
+    "dependencias": [
+      { "id": "CMP-012", "cantidad": 1, "obligatorio": true },
+      { "id": "IND-007", "cantidad": 1, "obligatorio": true }
+    ]
+  },
+  {
+    "id": "IND-021",
+    "nombre": "Licencia Corporativa SCADA Perpetua",
+    "descripcion": "Licencia ilimitada de servidor central con soporte multisede de costo extremo para pruebas de formato y totales.",
+    "categoria": "Software y Licencias",
+    "tipo": "individual",
+    "costoUnitario": 9999999.99,
+    "stockDisponible": 1,
+    "stockMinimo": 1,
+    "estadoDeclarado": "disponible"
+  },
+  {
+    "id": "IND-022",
+    "nombre": "Adaptador Serial RS232 Legacy",
+    "categoria": "Conectividad",
+    "tipo": "individual",
+    "costoUnitario": 0,
+    "stockDisponible": 4,
+    "estadoDeclarado": "descontinuado"
+  },
+  {
+    "id": "KIT-023",
+    "nombre": "Kit Mantenimiento Preventivo Crítico",
+    "descripcion": "Kit de mantención que depende de insumos con stock negativo e IDs inexistentes.",
+    "categoria": "Kits y Paquetes",
+    "tipo": "kit",
+    "costoUnitario": -25.0,
+    "stockDisponible": 1,
+    "stockMinimo": 2,
+    "estadoDeclarado": "disponible",
+    "dependencias": [
+      { "id": "INS-005", "cantidad": 1, "obligatorio": true },
+      { "id": "INS-404", "cantidad": 1, "obligatorio": true }
+    ]
+  },
+  {
+    "id": "INS-024",
+    "nombre": "Etiqueta Térmica Industrial 100x50mm (Rollo x1000)",
+    "descripcion": "Consumible adhesivo permanente compatible con impresoras térmicas de despacho.",
+    "tipo": "insumo",
+    "costoUnitario": 14.9,
+    "stockDisponible": 32,
+    "stockMinimo": 10
+  }
+]

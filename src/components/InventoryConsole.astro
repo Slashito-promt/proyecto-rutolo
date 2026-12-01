@@ -1,0 +1,695 @@
+---
+import type { AnalyzedItem } from '../types/inventory';
+
+interface Props {
+  items: AnalyzedItem[];
+  categorias: string[];
+}
+
+const { items, categorias } = Astro.props;
+---
+
+<section class="mt-6 space-y-4" aria-label="Consola de consulta de inventario">
+  <!-- Barra de controles -->
+  <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-4 shadow-sm">
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-12">
+      <!-- Búsqueda -->
+      <div class="lg:col-span-4">
+        <label for="search-input" class="block text-xs font-medium text-slate-400">
+          Buscar por nombre o ID
+        </label>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Ej: KIT-016, Switch, PLC..."
+          class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+        />
+      </div>
+
+      <!-- Filtro categoría -->
+      <div class="lg:col-span-2">
+        <label for="category-filter" class="block text-xs font-medium text-slate-400">
+          Categoría
+        </label>
+        <select
+          id="category-filter"
+          class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+        >
+          <option value="all">Todas</option>
+          {categorias.map((cat) => <option value={cat}>{cat}</option>)}
+        </select>
+      </div>
+
+      <!-- Filtro disponibilidad -->
+      <div class="lg:col-span-3">
+        <label for="status-filter" class="block text-xs font-medium text-slate-400">
+          Disponibilidad efectiva
+        </label>
+        <select
+          id="status-filter"
+          class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+        >
+          <option value="all">Todos los estados</option>
+          <option value="disponible">Disponible</option>
+          <option value="bajo_stock">Stock bajo mínimo</option>
+          <option value="sin_stock">Sin stock</option>
+          <option value="bloqueado_dependencia">Bloqueado por dependencia</option>
+          <option value="dato_invalido">Dato inválido</option>
+        </select>
+      </div>
+
+      <!-- Ordenamiento -->
+      <div class="lg:col-span-3">
+        <label for="sort-select" class="block text-xs font-medium text-slate-400">
+          Ordenar por
+        </label>
+        <div class="mt-1 flex gap-2">
+          <select
+            id="sort-select"
+            class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+          >
+            <option value="nombre">Nombre</option>
+            <option value="costo">Costo efectivo</option>
+            <option value="stock">Cantidad disponible</option>
+          </select>
+          <button
+            id="sort-dir-btn"
+            type="button"
+            data-dir="asc"
+            title="Cambiar dirección de orden"
+            class="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs font-semibold text-slate-200 hover:border-sky-500 hover:text-sky-300 cursor-pointer"
+          >
+            ASC ↑
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fila inferior: contador, limpiar, cambio de vista -->
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <p id="results-count" class="text-xs text-slate-400">
+          Mostrando <span class="font-mono font-semibold text-slate-200">{items.length}</span> de {items.length} artículos
+        </p>
+        <button
+          id="reset-filters-btn"
+          type="button"
+          class="hidden rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-700 cursor-pointer"
+        >
+          Limpiar filtros
+        </button>
+      </div>
+
+      <div class="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5" role="group" aria-label="Modo de visualización">
+        <button
+          id="view-table-btn"
+          type="button"
+          aria-pressed="true"
+          class="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white transition cursor-pointer"
+        >
+          Tabla
+        </button>
+        <button
+          id="view-cards-btn"
+          type="button"
+          aria-pressed="false"
+          class="rounded-md px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer"
+        >
+          Tarjetas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vista Tabla -->
+  <div id="table-view" class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/70 shadow-sm">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-800 text-left text-sm">
+        <thead class="bg-slate-900 text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <tr>
+            <th scope="col" class="px-4 py-3">ID / Tipo</th>
+            <th scope="col" class="px-4 py-3">Artículo</th>
+            <th scope="col" class="px-4 py-3">Categoría</th>
+            <th scope="col" class="px-4 py-3 text-right">Stock</th>
+            <th scope="col" class="px-4 py-3 text-right">Costo Efectivo</th>
+            <th scope="col" class="px-4 py-3">Estado</th>
+            <th scope="col" class="px-4 py-3">Relaciones / Alertas</th>
+            <th scope="col" class="px-4 py-3 text-right">Acción</th>
+          </tr>
+        </thead>
+        <tbody id="table-body" class="divide-y divide-slate-800/80"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Vista Tarjetas -->
+  <div id="cards-view" class="hidden grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+  <!-- Estado vacío -->
+  <div
+    id="empty-state"
+    class="hidden rounded-xl border border-dashed border-slate-700 bg-slate-900/50 p-10 text-center"
+  >
+    <p class="text-base font-semibold text-slate-200">No se encontraron artículos con los filtros actuales</p>
+    <p class="mt-1 text-sm text-slate-400">
+      Prueba modificando el término de búsqueda, la categoría o el estado de disponibilidad.
+    </p>
+    <button
+      id="empty-reset-btn"
+      type="button"
+      class="mt-4 rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500 cursor-pointer"
+    >
+      Restablecer filtros
+    </button>
+  </div>
+</section>
+
+<!-- Modal de detalle -->
+<dialog
+  id="detail-dialog"
+  class="m-auto w-full max-w-3xl rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80 backdrop:backdrop-blur-xs"
+>
+  <div id="detail-content" class="max-h-[88vh] overflow-y-auto p-6"></div>
+</dialog>
+
+<!-- Datos preanalizados por el motor en build/server -->
+<script id="inventory-data" type="application/json" set:html={JSON.stringify(items).replace(/</g, '\\u003c')}></script>
+
+<script>
+  interface InventoryAlert {
+    code: string;
+    severity: 'critical' | 'warning' | 'info';
+    message: string;
+  }
+
+  interface DependenciaDetalle {
+    id: string;
+    nombre: string;
+    cantidad: number;
+    obligatorio: boolean;
+    existe: boolean;
+    stockDisponible: number | null;
+    estadoEfectivo?: string;
+    esCircular: boolean;
+  }
+
+  interface AnalyzedItem {
+    id: string;
+    nombre: string;
+    descripcionDisplay: string;
+    categoriaDisplay: string;
+    tipo: string;
+    stockDisponible: number;
+    stockMinimo?: number | null;
+    estadoDeclarado?: string;
+    estadoEfectivo: string;
+    estadoInconsistente: boolean;
+    costoIndividual: number | null;
+    costoAcumulado: number | null;
+    costoEfectivo: number;
+    diferenciaCosto: number | null;
+    dependenciasFaltantes: string[];
+    dependenciasCirculares: string[][];
+    dependenciasDetalle: DependenciaDetalle[];
+    impactadosDirectos: string[];
+    impactadosTransitivos: string[];
+    kitsAsociados?: string[];
+    compatibilidades?: string[];
+    esRegistroIncompleto: boolean;
+    alerts: InventoryAlert[];
+  }
+
+  const rawJson = document.getElementById('inventory-data')?.textContent ?? '[]';
+  const items: AnalyzedItem[] = JSON.parse(rawJson);
+  const byId = new Map<string, AnalyzedItem>(items.map((it) => [it.id, it]));
+
+  const statusMeta: Record<string, { label: string; cls: string }> = {
+    disponible: {
+      label: 'Disponible',
+      cls: 'border-emerald-700/60 bg-emerald-950/60 text-emerald-300',
+    },
+    bajo_stock: {
+      label: 'Bajo mínimo',
+      cls: 'border-amber-700/60 bg-amber-950/60 text-amber-300',
+    },
+    sin_stock: {
+      label: 'Sin stock',
+      cls: 'border-rose-700/60 bg-rose-950/60 text-rose-300',
+    },
+    bloqueado_dependencia: {
+      label: 'Bloqueado (dep.)',
+      cls: 'border-fuchsia-700/60 bg-fuchsia-950/60 text-fuchsia-300',
+    },
+    dato_invalido: {
+      label: 'Dato inválido',
+      cls: 'border-red-600/80 bg-red-950/80 text-red-200',
+    },
+  };
+
+  const tipoLabel: Record<string, string> = {
+    insumo: 'Insumo',
+    individual: 'Individual',
+    compuesto: 'Compuesto',
+    kit: 'Kit',
+  };
+
+  const formatMoney = (val: number | null) => {
+    if (val === null || Number.isNaN(val)) return '—';
+    return new Intl.NumberFormat('es-CL', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 2,
+    }).format(val);
+  };
+
+  const escapeHtml = (str: string) =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  // Estado UI
+  let currentView: 'table' | 'cards' = 'table';
+  let sortDir: 'asc' | 'desc' = 'asc';
+
+  const searchInput = document.getElementById('search-input') as HTMLInputElement;
+  const categoryFilter = document.getElementById('category-filter') as HTMLSelectElement;
+  const statusFilter = document.getElementById('status-filter') as HTMLSelectElement;
+  const sortSelect = document.getElementById('sort-select') as HTMLSelectElement;
+  const sortDirBtn = document.getElementById('sort-dir-btn') as HTMLButtonElement;
+  const resetFiltersBtn = document.getElementById('reset-filters-btn') as HTMLButtonElement;
+  const emptyResetBtn = document.getElementById('empty-reset-btn') as HTMLButtonElement;
+  const resultsCount = document.getElementById('results-count') as HTMLElement;
+  const viewTableBtn = document.getElementById('view-table-btn') as HTMLButtonElement;
+  const viewCardsBtn = document.getElementById('view-cards-btn') as HTMLButtonElement;
+  const tableView = document.getElementById('table-view') as HTMLElement;
+  const cardsView = document.getElementById('cards-view') as HTMLElement;
+  const tableBody = document.getElementById('table-body') as HTMLElement;
+  const emptyState = document.getElementById('empty-state') as HTMLElement;
+  const detailDialog = document.getElementById('detail-dialog') as HTMLDialogElement;
+  const detailContent = document.getElementById('detail-content') as HTMLElement;
+
+  function getFilteredAndSorted(): AnalyzedItem[] {
+    const query = searchInput.value.trim().toLowerCase();
+    const cat = categoryFilter.value;
+    const status = statusFilter.value;
+    const sortBy = sortSelect.value;
+
+    const filtered = items.filter((item) => {
+      if (query) {
+        const matchesQuery =
+          item.id.toLowerCase().includes(query) ||
+          item.nombre.toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+      }
+      if (cat !== 'all' && item.categoriaDisplay !== cat) return false;
+      if (status !== 'all' && item.estadoEfectivo !== status) return false;
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      let cmp = 0;
+      if (sortBy === 'nombre') {
+        cmp = a.nombre.localeCompare(b.nombre, 'es');
+      } else if (sortBy === 'costo') {
+        cmp = a.costoEfectivo - b.costoEfectivo;
+      } else if (sortBy === 'stock') {
+        cmp = a.stockDisponible - b.stockDisponible;
+      }
+      return sortDir === 'asc' ? cmp : -cmp;
+    });
+
+    return filtered;
+  }
+
+  function renderBadgesHtml(item: AnalyzedItem): string {
+    const critCount = item.alerts.filter((a) => a.severity === 'critical').length;
+    const warnCount = item.alerts.filter((a) => a.severity === 'warning').length;
+    const parts: string[] = [];
+
+    if (item.dependenciasDetalle.length > 0) {
+      parts.push(
+        `<span class="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-300">${item.dependenciasDetalle.length} dep.</span>`
+      );
+    }
+    if (item.impactadosTransitivos.length > 0) {
+      parts.push(
+        `<span class="rounded border border-sky-800/70 bg-sky-950/60 px-1.5 py-0.5 text-[11px] text-sky-300">Impacta ${item.impactadosTransitivos.length}</span>`
+      );
+    }
+    if (critCount > 0) {
+      parts.push(
+        `<span class="rounded border border-rose-700/70 bg-rose-950/70 px-1.5 py-0.5 text-[11px] font-semibold text-rose-300">${critCount} crítica(s)</span>`
+      );
+    }
+    if (warnCount > 0) {
+      parts.push(
+        `<span class="rounded border border-amber-700/70 bg-amber-950/70 px-1.5 py-0.5 text-[11px] text-amber-300">${warnCount} aviso(s)</span>`
+      );
+    }
+    if (item.esRegistroIncompleto) {
+      parts.push(
+        `<span class="rounded border border-slate-600 bg-slate-800/70 px-1.5 py-0.5 text-[11px] text-slate-400">Incompleto</span>`
+      );
+    }
+    return parts.join(' ');
+  }
+
+  function render(): void {
+    const list = getFilteredAndSorted();
+    const hasFilters =
+      searchInput.value.trim() !== '' ||
+      categoryFilter.value !== 'all' ||
+      statusFilter.value !== 'all';
+
+    resetFiltersBtn.classList.toggle('hidden', !hasFilters);
+    resultsCount.innerHTML = `Mostrando <span class="font-mono font-semibold text-slate-200">${list.length}</span> de ${items.length} artículos`;
+
+    if (list.length === 0) {
+      tableView.classList.add('hidden');
+      cardsView.classList.add('hidden');
+      emptyState.classList.remove('hidden');
+      return;
+    }
+
+    emptyState.classList.add('hidden');
+    tableView.classList.toggle('hidden', currentView !== 'table');
+    cardsView.classList.toggle('hidden', currentView !== 'cards');
+
+    if (currentView === 'table') {
+      tableBody.innerHTML = list
+        .map((item) => {
+          const st = statusMeta[item.estadoEfectivo] ?? statusMeta.disponible;
+          const stockClass =
+            item.stockDisponible <= 0
+              ? 'text-rose-400 font-semibold'
+              : item.estadoEfectivo === 'bajo_stock'
+                ? 'text-amber-300 font-semibold'
+                : 'text-slate-200';
+          return `
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <td class="px-4 py-3 align-top whitespace-nowrap">
+                <div class="font-mono text-xs font-semibold text-sky-300">${escapeHtml(item.id)}</div>
+                <div class="mt-0.5 text-[11px] text-slate-400">${tipoLabel[item.tipo] ?? item.tipo}</div>
+              </td>
+              <td class="px-4 py-3 align-top max-w-xs">
+                <div class="font-medium text-slate-100 break-words">${escapeHtml(item.nombre)}</div>
+                <p class="mt-0.5 text-xs text-slate-400 line-clamp-2 break-words">${escapeHtml(item.descripcionDisplay)}</p>
+              </td>
+              <td class="px-4 py-3 align-top text-xs text-slate-300 whitespace-nowrap">${escapeHtml(item.categoriaDisplay)}</td>
+              <td class="px-4 py-3 align-top text-right font-mono tabular-nums whitespace-nowrap ${stockClass}">
+                ${item.stockDisponible}
+                ${item.stockMinimo != null ? `<span class="block text-[10px] text-slate-500">mín: ${item.stockMinimo}</span>` : ''}
+              </td>
+              <td class="px-4 py-3 align-top text-right font-mono tabular-nums whitespace-nowrap">
+                <div class="text-slate-100">${formatMoney(item.costoEfectivo)}</div>
+                ${
+                  item.costoAcumulado !== null && item.costoIndividual !== null && (item.tipo === 'kit' || item.tipo === 'compuesto')
+                    ? `<div class="text-[10px] text-slate-400">Decl: ${formatMoney(item.costoIndividual)}</div>`
+                    : ''
+                }
+              </td>
+              <td class="px-4 py-3 align-top whitespace-nowrap">
+                <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${st.cls}">
+                  ${st.label}
+                </span>
+              </td>
+              <td class="px-4 py-3 align-top">
+                <div class="flex flex-wrap gap-1 max-w-56">${renderBadgesHtml(item)}</div>
+              </td>
+              <td class="px-4 py-3 align-top text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  data-inspect-id="${escapeHtml(item.id)}"
+                  class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-500 hover:text-sky-300 cursor-pointer"
+                >
+                  Detalle
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    } else {
+      cardsView.innerHTML = list
+        .map((item) => {
+          const st = statusMeta[item.estadoEfectivo] ?? statusMeta.disponible;
+          return `
+            <article class="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/80 p-4 shadow-sm hover:border-slate-700 transition">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="font-mono text-xs font-semibold text-sky-300">${escapeHtml(item.id)}</span>
+                    <span class="ml-2 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase text-slate-300">${tipoLabel[item.tipo] ?? item.tipo}</span>
+                  </div>
+                  <span class="inline-flex shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${st.cls}">
+                    ${st.label}
+                  </span>
+                </div>
+
+                <h3 class="mt-2 text-sm font-semibold text-slate-100 break-words">${escapeHtml(item.nombre)}</h3>
+                <p class="mt-1 text-xs text-slate-400 line-clamp-3 break-words">${escapeHtml(item.descripcionDisplay)}</p>
+              </div>
+
+              <div class="mt-4 space-y-3 border-t border-slate-800 pt-3">
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                  <div>
+                    <span class="block text-[10px] uppercase text-slate-500">Categoría</span>
+                    <span class="text-slate-300 truncate block">${escapeHtml(item.categoriaDisplay)}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] uppercase text-slate-500">Stock</span>
+                    <span class="font-mono font-semibold text-slate-100">${item.stockDisponible}${item.stockMinimo != null ? ` / ${item.stockMinimo}` : ''}</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="block text-[10px] uppercase text-slate-500">Costo ef.</span>
+                    <span class="font-mono font-semibold text-slate-100">${formatMoney(item.costoEfectivo)}</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-1">${renderBadgesHtml(item)}</div>
+
+                <button
+                  type="button"
+                  data-inspect-id="${escapeHtml(item.id)}"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-800 py-2 text-xs font-semibold text-slate-200 hover:border-sky-500 hover:text-sky-300 cursor-pointer"
+                >
+                  Ver análisis y dependencias
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+  }
+
+  function openDetail(id: string): void {
+    const item = byId.get(id);
+    if (!item) return;
+
+    const st = statusMeta[item.estadoEfectivo] ?? statusMeta.disponible;
+    const alertStyle: Record<string, string> = {
+      critical: 'border-rose-800/80 bg-rose-950/40 text-rose-200',
+      warning: 'border-amber-800/80 bg-amber-950/40 text-amber-200',
+      info: 'border-slate-700 bg-slate-800/60 text-slate-300',
+    };
+
+    const depsHtml =
+      item.dependenciasDetalle.length === 0
+        ? '<p class="text-xs text-slate-400">Este artículo no requiere insumos ni dependencias previas.</p>'
+        : `<ul class="space-y-2">${item.dependenciasDetalle
+            .map((d) => {
+              const dst = d.estadoEfectivo ? statusMeta[d.estadoEfectivo] : null;
+              return `
+                <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs">
+                  <div class="min-w-0">
+                    ${
+                      d.existe
+                        ? `<button type="button" data-inspect-id="${escapeHtml(d.id)}" class="font-mono font-semibold text-sky-400 hover:underline cursor-pointer">${escapeHtml(d.id)}</button>`
+                        : `<span class="font-mono font-semibold text-rose-400">${escapeHtml(d.id)}</span>`
+                    }
+                    <span class="ml-2 text-slate-200">${escapeHtml(d.nombre)}</span>
+                    <span class="ml-2 text-slate-400">(req: ${d.cantidad}${d.obligatorio ? '' : ', opcional'})</span>
+                    ${d.esCircular ? '<span class="ml-2 rounded bg-fuchsia-950 px-1.5 py-0.5 text-[10px] text-fuchsia-300">CICLO</span>' : ''}
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${d.stockDisponible !== null ? `<span class="font-mono text-slate-300">stock: ${d.stockDisponible}</span>` : ''}
+                    ${
+                      dst
+                        ? `<span class="rounded-full border px-2 py-0.5 text-[10px] ${dst.cls}">${dst.label}</span>`
+                        : '<span class="rounded-full border border-rose-700 bg-rose-950 px-2 py-0.5 text-[10px] text-rose-300">Inexistente</span>'
+                    }
+                  </div>
+                </li>
+              `;
+            })
+            .join('')}</ul>`;
+
+    const impactHtml =
+      item.impactadosTransitivos.length === 0
+        ? '<p class="text-xs text-slate-400">Ningún otro artículo depende directa o transitivamente de este elemento.</p>'
+        : `<div class="flex flex-wrap gap-2">${item.impactadosTransitivos
+            .map((impId) => {
+              const target = byId.get(impId);
+              const isDirect = item.impactadosDirectos.includes(impId);
+              return `
+                <button
+                  type="button"
+                  data-inspect-id="${escapeHtml(impId)}"
+                  class="rounded-lg border border-sky-800/70 bg-sky-950/40 px-2.5 py-1.5 text-left text-xs hover:border-sky-500 cursor-pointer"
+                >
+                  <span class="font-mono font-semibold text-sky-300">${escapeHtml(impId)}</span>
+                  <span class="ml-1 text-slate-300">${escapeHtml(target?.nombre ?? '')}</span>
+                  <span class="ml-1 text-[10px] text-slate-400">(${isDirect ? 'directo' : 'transitivo'})</span>
+                </button>
+              `;
+            })
+            .join('')}</div>`;
+
+    const alertsHtml =
+      item.alerts.length === 0
+        ? '<p class="text-xs text-emerald-400">Sin alertas registradas. Artículo en estado óptimo.</p>'
+        : `<ul class="space-y-1.5">${item.alerts
+            .map(
+              (a) =>
+                `<li class="rounded-lg border px-3 py-2 text-xs ${alertStyle[a.severity]}"><span class="font-mono font-semibold mr-2">[${a.code}]</span>${escapeHtml(a.message)}</li>`
+            )
+            .join('')}</ul>`;
+
+    detailContent.innerHTML = `
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-sm font-semibold text-sky-400">${escapeHtml(item.id)}</span>
+            <span class="rounded bg-slate-800 px-2 py-0.5 text-xs text-slate-300">${tipoLabel[item.tipo] ?? item.tipo}</span>
+            <span class="rounded-full border px-2.5 py-0.5 text-xs font-medium ${st.cls}">${st.label}</span>
+          </div>
+          <h2 class="mt-2 text-lg font-bold text-slate-100 break-words">${escapeHtml(item.nombre)}</h2>
+          <p class="mt-1 text-xs text-slate-400">Categoría: ${escapeHtml(item.categoriaDisplay)}${item.estadoDeclarado ? ` · Estado declarado: ${escapeHtml(item.estadoDeclarado)}` : ' · Sin estado declarado'}</p>
+        </div>
+        <button
+          id="close-dialog-btn"
+          type="button"
+          class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700 cursor-pointer"
+        >
+          Cerrar ✕
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-5">
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Descripción</h3>
+          <p class="mt-1 text-sm text-slate-200 leading-relaxed break-words">${escapeHtml(item.descripcionDisplay)}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+            <span class="text-[11px] text-slate-400">Stock disponible</span>
+            <p class="mt-1 font-mono text-base font-semibold text-slate-100">${item.stockDisponible}</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+            <span class="text-[11px] text-slate-400">Stock mínimo</span>
+            <p class="mt-1 font-mono text-base font-semibold text-slate-100">${item.stockMinimo ?? 'No definido'}</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+            <span class="text-[11px] text-slate-400">Costo individual</span>
+            <p class="mt-1 font-mono text-base font-semibold text-slate-100">${formatMoney(item.costoIndividual)}</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+            <span class="text-[11px] text-slate-400">Costo acumulado</span>
+            <p class="mt-1 font-mono text-base font-semibold text-cyan-300">${formatMoney(item.costoAcumulado)}</p>
+            ${
+              item.diferenciaCosto !== null
+                ? `<span class="text-[10px] text-slate-400">Dif. vs declarado: ${formatMoney(item.diferenciaCosto)}</span>`
+                : ''
+            }
+          </div>
+        </div>
+
+        <div>
+          <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Alertas y diagnóstico</h3>
+          ${alertsHtml}
+        </div>
+
+        <div>
+          <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Dependencias / Insumos requeridos</h3>
+          ${depsHtml}
+        </div>
+
+        <div>
+          <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Análisis de impacto (si falla o falta este artículo)</h3>
+          ${impactHtml}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('close-dialog-btn')?.addEventListener('click', () => detailDialog.close());
+    if (!detailDialog.open) {
+      detailDialog.showModal();
+    }
+  }
+
+  function resetFilters(): void {
+    searchInput.value = '';
+    categoryFilter.value = 'all';
+    statusFilter.value = 'all';
+    sortSelect.value = 'nombre';
+    sortDir = 'asc';
+    sortDirBtn.dataset.dir = 'asc';
+    sortDirBtn.textContent = 'ASC ↑';
+    render();
+  }
+
+  // Event listeners
+  searchInput.addEventListener('input', render);
+  categoryFilter.addEventListener('change', render);
+  statusFilter.addEventListener('change', render);
+  sortSelect.addEventListener('change', render);
+
+  sortDirBtn.addEventListener('click', () => {
+    sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    sortDirBtn.dataset.dir = sortDir;
+    sortDirBtn.textContent = sortDir === 'asc' ? 'ASC ↑' : 'DESC ↓';
+    render();
+  });
+
+  viewTableBtn.addEventListener('click', () => {
+    currentView = 'table';
+    viewTableBtn.className = 'rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white transition cursor-pointer';
+    viewCardsBtn.className = 'rounded-md px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer';
+    viewTableBtn.setAttribute('aria-pressed', 'true');
+    viewCardsBtn.setAttribute('aria-pressed', 'false');
+    render();
+  });
+
+  viewCardsBtn.addEventListener('click', () => {
+    currentView = 'cards';
+    viewCardsBtn.className = 'rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white transition cursor-pointer';
+    viewTableBtn.className = 'rounded-md px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer';
+    viewCardsBtn.setAttribute('aria-pressed', 'true');
+    viewTableBtn.setAttribute('aria-pressed', 'false');
+    render();
+  });
+
+  resetFiltersBtn.addEventListener('click', resetFilters);
+  emptyResetBtn.addEventListener('click', resetFilters);
+
+  // Delegación global para botones de inspección (banner, tabla, tarjetas y dentro del modal)
+  document.addEventListener('click', (e) => {
+    const target = (e.target as HTMLElement)?.closest<HTMLElement>('[data-inspect-id]');
+    if (target?.dataset.inspectId) {
+      openDetail(target.dataset.inspectId);
+    }
+  });
+
+  detailDialog.addEventListener('click', (e) => {
+    if (e.target === detailDialog) {
+      detailDialog.close();
+    }
+  });
+
+  // Render inicial
+  render();
+</script>

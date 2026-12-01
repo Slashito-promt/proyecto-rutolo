@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/Layout.astro';
+import KpiBar from '../components/KpiBar.astro';
+import CriticalAlertsBanner from '../components/CriticalAlertsBanner.astro';
+import InventoryConsole from '../components/InventoryConsole.astro';
+import rawInventory from '../data/inventory.json';
+import { analyzeInventory } from '../lib/inventoryEngine';
+import type { InventoryItemRaw } from '../types/inventory';
+
+const analysis = analyzeInventory(rawInventory as InventoryItemRaw[]);
+---
+
+<Layout title="Consola Inteligente de Inventario y Dependencias">
+  <header class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-5">
+    <div>
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400">
+        Astro + Tailwind CSS v4.3 · Análisis de Grafo
+      </p>
+      <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-100 sm:text-3xl">
+        Consola Inteligente de Inventario y Dependencias
+      </h1>
+      <p class="mt-1 text-sm text-slate-400">
+        Monitoreo de stock, costos acumulados de kits, detección de ciclos y análisis de impacto operativo.
+      </p>
+    </div>
+    <div class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-300">
+      Fuente activa: <span class="font-mono text-sky-300">src/data/inventory.json</span>
+    </div>
+  </header>
+
+  <main>
+    <KpiBar summary={analysis.summary} />
+    <CriticalAlertsBanner items={analysis.items} />
+    <InventoryConsole items={analysis.items} categorias={analysis.categorias} />
+  </main>
+</Layout>
